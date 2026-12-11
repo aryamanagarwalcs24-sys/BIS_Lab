@@ -1,0 +1,86 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyPVcRATEvRU0Eem8ziTR9/a",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/Yuktha-J/BIS_LAB/blob/main/1BM24CS339_ParallelCellularAlgorithm.ipynb\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "IklSvAxoSfzG",
+        "outputId": "a80825f3-af9e-4f3f-a6f8-f99688cd9bc6"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Best Position: 2\n",
+            "Maximum Fitness Value: 0.498\n"
+          ]
+        }
+      ],
+      "source": [
+        "import numpy as np\n",
+        "\n",
+        "n = 5\n",
+        "J = 1.0\n",
+        "hbar = 1.0\n",
+        "dt = 0.05\n",
+        "iterations = 20\n",
+        "psi = np.zeros(n, dtype=complex)\n",
+        "psi[0] = 1.0\n",
+        "\n",
+        "def derivative(state):\n",
+        "    change = np.zeros(n, dtype=complex)\n",
+        "    for i in range(n):\n",
+        "        energy = 0\n",
+        "        if i > 0:\n",
+        "            energy += J * state[i - 1]\n",
+        "        if i < n - 1:\n",
+        "            energy += J * state[i + 1]\n",
+        "        change[i] = (-1j / hbar) * energy\n",
+        "    return change\n",
+        "\n",
+        "for step in range(iterations):\n",
+        "    k1 = derivative(psi)\n",
+        "    k2 = derivative(psi + dt * k1 / 2)\n",
+        "    k3 = derivative(psi + dt * k2 / 2)\n",
+        "    k4 = derivative(psi + dt * k3)\n",
+        "    psi = psi + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4)\n",
+        "\n",
+        "probability = np.abs(psi) ** 2\n",
+        "best_position = np.argmax(probability) + 1\n",
+        "maximum_fitness = np.max(probability)\n",
+        "print(\"Best Position:\", best_position)\n",
+        "print(\"Maximum Fitness Value:\", round(maximum_fitness, 4))"
+      ]
+    }
+  ]
+}
